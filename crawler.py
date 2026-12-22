@@ -115,7 +115,7 @@ def verify_checksum(content: bytes, expected: str, name: str, strict: bool = Tru
     actual = compute_sha256(content)
     expected = expected.upper()
     if actual != expected:
-        if strict or (expected, actual) in KNOWN_CHECKSUM_MISMATCH:
+        if strict and (expected, actual) not in KNOWN_CHECKSUM_MISMATCH:
             logger.error(f"Checksum mismatch for {name}: expected {expected}, got {actual}")
             return False
         else:
