@@ -86,6 +86,12 @@ def compute_sha256(content: bytes) -> str:
     return hashlib.sha256(content).hexdigest().upper()
 
 
+KNOWN_CHECKSUM_MISMATCH = set((
+    # 2026-12-18 metadata https://download.lenovo.com/pccbbs/mobiles/nz7w809w_2_.xml
+    ('594D1357E1375419DF118885CF4F15E58220DE233F99D48D2C9DCD7E10DA25C3', 'C296ADD643899193285D823586371021A65D023CC0BD623F9B069963164E2767'),
+))
+
+
 def verify_checksum(content: bytes, expected: str, name: str, strict: bool = True) -> bool:
     """
     Verify content checksum matches expected value.
@@ -107,8 +113,9 @@ def verify_checksum(content: bytes, expected: str, name: str, strict: bool = Tru
         not documentation files, so we follow the same approach to avoid false failures.
     """
     actual = compute_sha256(content)
-    if actual != expected.upper():
-        if strict:
+    expected = expected.upper()
+    if actual != expected:
+        if strict or (expected, actual) in KNOWN_CHECKSUM_MISMATCH:
             logger.error(f"Checksum mismatch for {name}: expected {expected}, got {actual}")
             return False
         else:
